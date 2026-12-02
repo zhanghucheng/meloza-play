@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /claim.html
+Disallow: /downloads/
+Sitemap: https://play.meloza.app/sitemap.xml

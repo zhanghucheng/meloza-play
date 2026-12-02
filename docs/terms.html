@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service — Meloza Play</title>
+  <meta name="description" content="Meloza Play Terms of Service." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://play.meloza.app/terms.html" />
+  <meta property="og:title" content="Terms of Service — Meloza Play" />
+  <meta property="og:description" content="Meloza Play Terms of Service." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://play.meloza.app/terms.html" />
+  <link rel="stylesheet" href="./assets/style.css" />
+  
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-hdr">
+      <a class="brand" href="./index.html">Meloza<span>Play</span></a>
+      <nav class="nav-links">
+        <a href="./index.html" class="">Daily Ritual</a>
+        <a href="./cluegrid.html" class="">ClueGrid Mysteries</a>
+        <a href="./crowngrid.html" class="">CrownGrid</a>
+        <a href="./picgrid.html" class="">PicGrid Art</a>
+        <a href="./books.html" class="nav-cta">📚 Printable Books</a>
+        <span class="streak-chip" id="hdr-streak">🔥 0d · 0 solved</span>
+      </nav>
+    </header>
+    <article class="prose"><h1>Terms of Service</h1>
+            <p>Last updated: December 2026.</p>
+            <p>Meloza Play provides free browser-based logic games and paid downloadable digital puzzle books (PDF &amp; offline HTML5 editions). Paid digital products grant a lifetime personal, non-commercial license for you and your household to print and play offline. Commercial redistribution or resale of our PDF books or puzzle datasets is prohibited.</p>
+            <p>Contact: <a href="mailto:support@meloza.app">support@meloza.app</a></p></article>
+    <footer class="site-ftr">
+      <div>© 2026 Meloza Play · Crafted for unhurried minds &amp; cozy focus.</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="./how-to-solve-logic-grid-puzzles.html">Logic Grid Guide</a>
+        <a href="./queens-puzzle-strategy-guide.html">CrownGrid Strategy</a>
+        <a href="./printable-puzzle-books-for-flights.html">Offline Travel Books</a>
+        <a href="./books.html">Bookshop</a>
+        <a href="./terms.html">Terms</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="./refund.html">Refunds</a>
+      </div>
+    </footer>
+  </div>
+  <script src="./assets/game_runtime.js"></script>
+  <script>
+    (function(){
+      function syncHdr(){
+        const s = window.MelozaPlay ? MelozaPlay.getStats() : {streak:0,solved:{}};
+        const el = document.getElementById("hdr-streak");
+        if (el) el.textContent = "🔥 " + (s.streak || 0) + "d · " + Object.keys(s.solved || {}).length + " solved";
+      }
+      syncHdr();
+      window.addEventListener("meloza:stats", syncHdr);
+    })();
+  </script>
+  
+</body>
+</html>

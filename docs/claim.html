@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Instant Download — Meloza Play</title>
+  <meta name="description" content="Secure instant download for Meloza Play printable PDF books and offline puzzle apps." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="canonical" href="https://play.meloza.app/claim.html" />
+  <meta property="og:title" content="Your Instant Download — Meloza Play" />
+  <meta property="og:description" content="Secure instant download for Meloza Play printable PDF books and offline puzzle apps." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://play.meloza.app/claim.html" />
+  <link rel="stylesheet" href="./assets/style.css" />
+  
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-hdr">
+      <a class="brand" href="./index.html">Meloza<span>Play</span></a>
+      <nav class="nav-links">
+        <a href="./index.html" class="">Daily Ritual</a>
+        <a href="./cluegrid.html" class="">ClueGrid Mysteries</a>
+        <a href="./crowngrid.html" class="">CrownGrid</a>
+        <a href="./picgrid.html" class="">PicGrid Art</a>
+        <a href="./books.html" class="nav-cta">📚 Printable Books</a>
+        <span class="streak-chip" id="hdr-streak">🔥 0d · 0 solved</span>
+      </nav>
+    </header>
+    
+    <div class="prose">
+      <h1>Your Instant Download Is Ready</h1>
+      <p>Thank you for supporting Meloza Play! Your printable PDF book &amp; offline interactive edition is being decrypted privately right inside your browser.</p>
+      <div id="claim-status" style="margin:18px 0;padding:16px;border-radius:12px;background:#e6f4ee;border:1px solid #9bd1ba;color:#164e3b;font-weight:700;">
+        Preparing your secure download...
+      </div>
+      <div id="claim-actions" style="display:none;margin-top:14px;">
+        <button id="btn-redownload" class="mp-btn-primary">Download ZIP Again</button>
+        <a class="mp-btn-ghost" href="./index.html" style="margin-left:10px;">Return to Daily Puzzles</a>
+      </div>
+      <p style="margin-top:20px;font-size:0.88rem;">Lost your download link or need help? Forward your Creem order receipt to <a href="mailto:support@meloza.app">support@meloza.app</a>.</p>
+    </div>
+    
+    <footer class="site-ftr">
+      <div>© 2026 Meloza Play · Crafted for unhurried minds &amp; cozy focus.</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="./how-to-solve-logic-grid-puzzles.html">Logic Grid Guide</a>
+        <a href="./queens-puzzle-strategy-guide.html">CrownGrid Strategy</a>
+        <a href="./printable-puzzle-books-for-flights.html">Offline Travel Books</a>
+        <a href="./books.html">Bookshop</a>
+        <a href="./terms.html">Terms</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="./refund.html">Refunds</a>
+      </div>
+    </footer>
+  </div>
+  <script src="./assets/game_runtime.js"></script>
+  <script>
+    (function(){
+      function syncHdr(){
+        const s = window.MelozaPlay ? MelozaPlay.getStats() : {streak:0,solved:{}};
+        const el = document.getElementById("hdr-streak");
+        if (el) el.textContent = "🔥 " + (s.streak || 0) + "d · " + Object.keys(s.solved || {}).length + " solved";
+      }
+      syncHdr();
+      window.addEventListener("meloza:stats", syncHdr);
+    })();
+  </script>
+  
+    <script>
+    (async () => {
+      const statusEl = document.getElementById("claim-status");
+      const actionsEl = document.getElementById("claim-actions");
+      const btnEl = document.getElementById("btn-redownload");
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const f = params.get("f");
+        const k = params.get("k");
+        const u = params.get("u") || "vault";
+        const outName = params.get("n") || "Meloza-Play-Edition.zip";
+        if (!f || !k) {
+          statusEl.style.background = "#fef7e0";
+          statusEl.style.color = "#7a5200";
+          statusEl.textContent = "Missing download token. Please open the exact redirect URL from your completed Creem checkout.";
+          return;
+        }
+        window.history.replaceState(null, "", window.location.pathname);
+        try { localStorage.setItem("meloza_play_unlocked", u); } catch (_) {}
+
+        const pad = "=".repeat((4 - (k.length % 4)) % 4);
+        const b64 = (k + pad).replace(/-/g, "+").replace(/_/g, "/");
+        const rawKey = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+        const resp = await fetch("./downloads/" + encodeURIComponent(f));
+        if (!resp.ok) throw new Error("Encrypted package fetch failed (" + resp.status + ")");
+        const buf = new Uint8Array(await resp.arrayBuffer());
+        const iv = buf.slice(0, 12);
+        const data = buf.slice(12);
+
+        const cryptoKey = await crypto.subtle.importKey("raw", rawKey, { name: "AES-GCM" }, false, ["decrypt"]);
+        const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, cryptoKey, data);
+        const blobUrl = URL.createObjectURL(new Blob([decrypted], { type: "application/zip" }));
+
+        const trigger = () => {
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = outName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        };
+        trigger();
+        statusEl.textContent = "✓ Decrypted & download started: " + outName + " (Pro supporter badge activated!)";
+        actionsEl.style.display = "block";
+        btnEl.onclick = trigger;
+      } catch (err) {
+        statusEl.style.background = "#fdecec";
+        statusEl.style.color = "#8c1d18";
+        statusEl.textContent = "Automatic decryption error: " + (err && err.message ? err.message : String(err));
+      }
+    })();
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "siteName": "Meloza Play",
+  "host": "play.meloza.app",
+  "baseUrl": "https://play.meloza.app",
+  "indexNowKey": "meloza7play9leisure4craft2026k1",
+  "supportEmail": "support@meloza.app",
+  "products": {
+    "cluegrid_vol1": {
+      "id": "prod_3rkMcUchKaJKBmLRaaZyud",
+      "name": "ClueGrid Mystery Book Vol. 1",
+      "price": "$14",
+      "url": "https://www.creem.io/product/prod_3rkMcUchKaJKBmLRaaZyud"
+    },
+    "compendium_vol1": {
+      "id": "prod_695lDF6yLuBOSfHG0QCgaQ",
+      "name": "CrownGrid & PicGrid Cozy Compendium Vol. 1",
+      "price": "$16",
+      "url": "https://www.creem.io/product/prod_695lDF6yLuBOSfHG0QCgaQ"
+    },
+    "vault_v1": {
+      "id": "prod_6cpVU6YV5dU35K03cwlHzv",
+      "name": "Meloza Play Complete Leisure Vault",
+      "price": "$29",
+      "url": "https://www.creem.io/product/prod_6cpVU6YV5dU35K03cwlHzv"
+    }
+  }
+}
