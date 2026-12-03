@@ -2,4 +2,14 @@ User-agent: *
 Allow: /
 Disallow: /claim.html
 Disallow: /downloads/
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
 Sitemap: https://play.meloza.app/sitemap.xml

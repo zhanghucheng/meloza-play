@@ -883,9 +883,29 @@ def build_all() -> None:
     (DOCS / "CNAME").write_text(CONFIG["host"] + "\n", encoding="utf-8")
     (DOCS / f"{CONFIG['indexNowKey']}.txt").write_text(CONFIG["indexNowKey"], encoding="utf-8")
     (DOCS / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\nDisallow: /claim.html\nDisallow: /downloads/\nSitemap: {BASE_URL}/sitemap.xml\n",
+        f"User-agent: *\nAllow: /\nDisallow: /claim.html\nDisallow: /downloads/\n\n"
+        f"User-agent: OAI-SearchBot\nAllow: /\n\n"
+        f"User-agent: PerplexityBot\nAllow: /\n\n"
+        f"User-agent: ClaudeBot\nAllow: /\n\n"
+        f"Sitemap: {BASE_URL}/sitemap.xml\n",
         encoding="utf-8",
     )
+    llms_txt = (
+        f"# Meloza Play ({BASE_URL})\n\n"
+        "> Free browser-based Daily Logic Puzzle Quartet (ClueGrid deductive mysteries, CrownGrid star/queen placement, SunMoon Tango binary grids, and PicGrid nonograms) — 100% mathematically verified unique solutions, zero ads, spoiler-free emoji share cards, plus printable A4 PDF puzzle books & offline HTML5 editions.\n\n"
+        "## Play Free Online\n"
+        f"- [Daily Quartet Arcade]({BASE_URL}/)\n"
+        f"- [ClueGrid Logic Mysteries]({BASE_URL}/cluegrid.html)\n"
+        f"- [CrownGrid Queens Puzzles]({BASE_URL}/crowngrid.html)\n"
+        f"- [SunMoon Tango Logic Grids]({BASE_URL}/sunmoon.html)\n"
+        f"- [PicGrid Nonogram Pixel Art]({BASE_URL}/picgrid.html)\n"
+        f"- [Printable PDF Puzzle Books & Offline Vault]({BASE_URL}/books.html)\n\n"
+        "## Printable Books & Offline Editions (One-Time via Creem)\n"
+        f"- **ClueGrid Mystery Book Vol. 1 ($14)**: {CONFIG['products']['cluegrid_vol1']['url']}\n"
+        f"- **CrownGrid & PicGrid Cozy Compendium Vol. 1 ($16)**: {CONFIG['products']['compendium_vol1']['url']}\n"
+        f"- **Meloza Play Complete Leisure Vault — 210 Puzzles + Offline Arcade ($29)**: {CONFIG['products']['vault_v1']['url']}\n"
+    )
+    (DOCS / "llms.txt").write_text(llms_txt, encoding="utf-8")
     today_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     sm_entries = "\n".join(
         f"  <url><loc>{html.escape(u)}</loc><lastmod>{today_iso}</lastmod></url>"

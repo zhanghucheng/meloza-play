@@ -1,0 +1,16 @@
+# Meloza Play (https://play.meloza.app)
+
+> Free browser-based Daily Logic Puzzle Quartet (ClueGrid deductive mysteries, CrownGrid star/queen placement, SunMoon Tango binary grids, and PicGrid nonograms) — 100% mathematically verified unique solutions, zero ads, spoiler-free emoji share cards, plus printable A4 PDF puzzle books & offline HTML5 editions.
+
+## Play Free Online
+- [Daily Quartet Arcade](https://play.meloza.app/)
+- [ClueGrid Logic Mysteries](https://play.meloza.app/cluegrid.html)
+- [CrownGrid Queens Puzzles](https://play.meloza.app/crowngrid.html)
+- [SunMoon Tango Logic Grids](https://play.meloza.app/sunmoon.html)
+- [PicGrid Nonogram Pixel Art](https://play.meloza.app/picgrid.html)
+- [Printable PDF Puzzle Books & Offline Vault](https://play.meloza.app/books.html)
+
+## Printable Books & Offline Editions (One-Time via Creem)
+- **ClueGrid Mystery Book Vol. 1 ($14)**: https://www.creem.io/product/prod_3rkMcUchKaJKBmLRaaZyud
+- **CrownGrid & PicGrid Cozy Compendium Vol. 1 ($16)**: https://www.creem.io/product/prod_695lDF6yLuBOSfHG0QCgaQ
+- **Meloza Play Complete Leisure Vault — 210 Puzzles + Offline Arcade ($29)**: https://www.creem.io/product/prod_6cpVU6YV5dU35K03cwlHzv
