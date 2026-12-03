@@ -164,6 +164,19 @@ header.site-hdr {
 .prose p, .prose li { color: var(--muted); margin-bottom: 10px; font-size: 0.96rem; }
 .prose ul, .prose ol { padding-left: 22px; }
 
+.sm-stage { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.sm-board { display: grid; border: 2.5px solid var(--ink); border-radius: 8px; background: var(--ink); gap: 1.5px; padding: 1.5px; user-select: none; }
+.sm-wrap-cell { position: relative; aspect-ratio: 1 / 1; background: #fff; }
+.sm-cell { width: 100%; height: 100%; border: none; background: #fff; cursor: pointer; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; transition: background 0.08s; }
+.sm-cell.is-locked { background: #f3ede2; cursor: default; }
+.sm-cell.is-sun:not(.is-locked) { background: #fff8e6; }
+.sm-cell.is-moon:not(.is-locked) { background: #eef2ff; }
+.sm-cell.is-bad { background: #ffd6d6 !important; box-shadow: inset 0 0 0 2.5px #d62828; }
+.sm-badge { position: absolute; z-index: 5; width: 20px; height: 20px; border-radius: 999px; background: #fff; border: 1.5px solid var(--ink); color: var(--ink); font-size: 0.82rem; font-weight: 800; display: flex; align-items: center; justify-content: center; pointer-events: none; line-height: 1; }
+.sm-hbadge { right: -11px; top: 50%; transform: translateY(-50%); }
+.sm-vbadge { bottom: -11px; left: 50%; transform: translateX(-50%); }
+.sm-badge.is-bad { background: #d62828; color: #fff; border-color: #d62828; }
+
 footer.site-ftr {
   margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--border);
   display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;

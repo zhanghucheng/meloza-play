@@ -10,6 +10,7 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from engine.puzzles import generate_full_catalog
+from engine.sunmoon import generate_sunmoon_catalog
 from build_products import SHARED_APP_CSS
 
 ROOT = Path(__file__).resolve().parent
@@ -97,6 +98,19 @@ header.site-hdr {
 .prose p, .prose li { color: var(--muted); margin-bottom: 10px; font-size: 0.96rem; }
 .prose ul, .prose ol { padding-left: 22px; }
 
+.sm-stage { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.sm-board { display: grid; border: 2.5px solid var(--ink); border-radius: 8px; background: var(--ink); gap: 1.5px; padding: 1.5px; user-select: none; }
+.sm-wrap-cell { position: relative; aspect-ratio: 1 / 1; background: #fff; }
+.sm-cell { width: 100%; height: 100%; border: none; background: #fff; cursor: pointer; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; transition: background 0.08s; }
+.sm-cell.is-locked { background: #f3ede2; cursor: default; }
+.sm-cell.is-sun:not(.is-locked) { background: #fff8e6; }
+.sm-cell.is-moon:not(.is-locked) { background: #eef2ff; }
+.sm-cell.is-bad { background: #ffd6d6 !important; box-shadow: inset 0 0 0 2.5px #d62828; }
+.sm-badge { position: absolute; z-index: 5; width: 20px; height: 20px; border-radius: 999px; background: #fff; border: 1.5px solid var(--ink); color: var(--ink); font-size: 0.82rem; font-weight: 800; display: flex; align-items: center; justify-content: center; pointer-events: none; line-height: 1; }
+.sm-hbadge { right: -11px; top: 50%; transform: translateY(-50%); }
+.sm-vbadge { bottom: -11px; left: 50%; transform: translateX(-50%); }
+.sm-badge.is-bad { background: #d62828; color: #fff; border-color: #d62828; }
+
 footer.site-ftr {
   margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--border);
   display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;
@@ -148,8 +162,9 @@ def render_shell(
       <a class="brand" href="{root_prefix}index.html">Meloza<span>Play</span></a>
       <nav class="nav-links">
         <a href="{root_prefix}index.html" class="{'active' if active_nav=='daily' else ''}">Daily Ritual</a>
-        <a href="{root_prefix}cluegrid.html" class="{'active' if active_nav=='cluegrid' else ''}">ClueGrid Mysteries</a>
+        <a href="{root_prefix}cluegrid.html" class="{'active' if active_nav=='cluegrid' else ''}">ClueGrid</a>
         <a href="{root_prefix}crowngrid.html" class="{'active' if active_nav=='crowngrid' else ''}">CrownGrid</a>
+        <a href="{root_prefix}sunmoon.html" class="{'active' if active_nav=='sunmoon' else ''}">SunMoon</a>
         <a href="{root_prefix}picgrid.html" class="{'active' if active_nav=='picgrid' else ''}">PicGrid Art</a>
         <a href="{root_prefix}books.html" class="nav-cta">📚 Printable Books</a>
         <span class="streak-chip" id="hdr-streak">🔥 0d · 0 solved</span>
@@ -161,6 +176,7 @@ def render_shell(
       <div style="display:flex;gap:16px;flex-wrap:wrap;">
         <a href="{root_prefix}how-to-solve-logic-grid-puzzles.html">Logic Grid Guide</a>
         <a href="{root_prefix}queens-puzzle-strategy-guide.html">CrownGrid Strategy</a>
+        <a href="{root_prefix}sunmoon-tango-puzzle-strategy-guide.html">SunMoon Tango Guide</a>
         <a href="{root_prefix}printable-puzzle-books-for-flights.html">Offline Travel Books</a>
         <a href="{root_prefix}books.html">Bookshop</a>
         <a href="{root_prefix}terms.html">Terms</a>
@@ -219,6 +235,7 @@ def build_all() -> None:
     (DOCS / "assets").mkdir(parents=True, exist_ok=True)
     (DOCS / "cluegrid").mkdir(parents=True, exist_ok=True)
     (DOCS / "crowngrid").mkdir(parents=True, exist_ok=True)
+    (DOCS / "sunmoon").mkdir(parents=True, exist_ok=True)
     (DOCS / "picgrid").mkdir(parents=True, exist_ok=True)
     (DOCS / "downloads").mkdir(parents=True, exist_ok=True)
 
@@ -230,15 +247,21 @@ def build_all() -> None:
             shutil.copy2(enc, DOCS / "downloads" / enc.name)
 
     cat = generate_full_catalog()
-    web_clue = cat["cluegrids"][:25]
+    web_clue = cat["cluegrids"][:30]
     web_crown = cat["crowngrids"][:20]
+    web_sunmoon = generate_sunmoon_catalog(30)
     web_pic = cat["picgrids"][:15]
 
     sitemap_urls: list[str] = []
 
-    # 1. Homepage (Daily 3-Game Ritual rotating automatically by calendar day)
+    # 1. Homepage (Daily 4-Game Quartet rotating automatically by calendar day)
     daily_payload = json.dumps(
-        {"cluegrids": web_clue, "crowngrids": web_crown, "picgrids": web_pic},
+        {
+            "cluegrids": web_clue,
+            "crowngrids": web_crown,
+            "sunmoons": web_sunmoon,
+            "picgrids": web_pic,
+        },
         ensure_ascii=False,
     )
     featured_clue_cards = "".join(
@@ -255,6 +278,13 @@ def build_all() -> None:
         f'<p>Solver-verified unique Queens region logic board.</p></a>'
         for p in web_crown[:6]
     )
+    featured_sunmoon_cards = "".join(
+        f'<a class="puz-card" href="./sunmoon/{p["slug"]}.html">'
+        f'<div><span class="mp-pill">{p["difficulty"]}</span><span class="mp-pill">{p["size"]}×{p["size"]}</span></div>'
+        f'<h3>{html.escape(p["title"])}</h3>'
+        f'<p>Tango-style ☀️/🌙 balance logic grid with = and × clues.</p></a>'
+        for p in web_sunmoon[:6]
+    )
     featured_pic_cards = "".join(
         f'<a class="puz-card" href="./picgrid/{p["slug"]}.html">'
         f'<div><span class="mp-pill">{p["category"]}</span><span class="mp-pill">{p["width"]}×{p["height"]}</span></div>'
@@ -265,15 +295,16 @@ def build_all() -> None:
 
     index_body = f"""
     <section class="hero">
-      <span class="mp-pill mp-pill-diff">FREE DAILY BRAIN CRAFT · ZERO SIGNUP</span>
+      <span class="mp-pill mp-pill-diff">FREE DAILY BRAIN CRAFT · 4 GAMES · ZERO SIGNUP</span>
       <h1>Unhurried Daily Puzzles for Quiet Minds.</h1>
-      <p>Spend 5–15 calm minutes solving a whodunit logic mystery, a colorful CrownGrid Queens board, and a cozy pixel-art Nonogram. Every single puzzle is mathematically verified for one unique solution.</p>
+      <p>Spend 5–15 calm minutes solving a whodunit logic mystery, a CrownGrid Queens board, a SunMoon Tango balance grid, and a cozy pixel-art Nonogram. Every single puzzle is mathematically verified for one unique solution.</p>
     </section>
 
     <div class="daily-tabs" role="tablist">
-      <button type="button" class="daily-tab is-active" data-tab="clue">🕵️ Today's ClueGrid Mystery</button>
-      <button type="button" class="daily-tab" data-tab="crown">👑 Today's CrownGrid</button>
-      <button type="button" class="daily-tab" data-tab="pic">🎨 Today's Cozy PicGrid</button>
+      <button type="button" class="daily-tab is-active" data-tab="clue">🕵️ Daily ClueGrid</button>
+      <button type="button" class="daily-tab" data-tab="crown">👑 Daily CrownGrid</button>
+      <button type="button" class="daily-tab" data-tab="sunmoon">☀️ Daily SunMoon</button>
+      <button type="button" class="daily-tab" data-tab="pic">🎨 Daily PicGrid</button>
     </div>
     <div id="daily-stage"></div>
 
@@ -281,8 +312,16 @@ def build_all() -> None:
 
     <section class="section">
       <div class="section-head">
-        <h2>🕵️ ClueGrid Deduction Mysteries (25 Free Cases)</h2>
-        <a href="./cluegrid.html">Browse all 25 cases →</a>
+        <h2>☀️ SunMoon Balance — Tango Logic (30 Free Boards · NEW)</h2>
+        <a href="./sunmoon.html">Browse all 30 boards →</a>
+      </div>
+      <div class="cards-grid">{featured_sunmoon_cards}</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>🕵️ ClueGrid Deduction Mysteries (30 Free Cases)</h2>
+        <a href="./cluegrid.html">Browse all 30 cases →</a>
       </div>
       <div class="cards-grid">{featured_clue_cards}</div>
     </section>
@@ -310,6 +349,7 @@ def build_all() -> None:
       const dayNum = Math.floor(Date.now() / 86400000);
       const todayClue = DAILY_POOL.cluegrids[dayNum % DAILY_POOL.cluegrids.length];
       const todayCrown = DAILY_POOL.crowngrids[dayNum % DAILY_POOL.crowngrids.length];
+      const todaySunMoon = DAILY_POOL.sunmoons[dayNum % DAILY_POOL.sunmoons.length];
       const todayPic = DAILY_POOL.picgrids[dayNum % DAILY_POOL.picgrids.length];
       const stage = document.getElementById("daily-stage");
 
@@ -318,6 +358,7 @@ def build_all() -> None:
         stage.innerHTML = "";
         if (tab === "clue") MelozaPlay.mountClueGrid(stage, todayClue, {{ nextUrl: "./cluegrid.html" }});
         if (tab === "crown") MelozaPlay.mountCrownGrid(stage, todayCrown, {{ nextUrl: "./crowngrid.html" }});
+        if (tab === "sunmoon") MelozaPlay.mountSunMoon(stage, todaySunMoon, {{ nextUrl: "./sunmoon.html" }});
         if (tab === "pic") MelozaPlay.mountPicGrid(stage, todayPic, {{ hideTitle: true, nextUrl: "./picgrid.html" }});
       }}
       document.querySelectorAll(".daily-tab").forEach(b => b.addEventListener("click", () => openTab(b.dataset.tab)));
@@ -326,8 +367,8 @@ def build_all() -> None:
     """
     (DOCS / "index.html").write_text(
         render_shell(
-            title="Meloza Play — Free Daily Murder Mystery Logic Grids, CrownGrid & Cozy Nonograms",
-            description="Play free daily logic grid whodunit mysteries (ClueGrid), Queens region puzzles (CrownGrid), and cozy pixel-art Nonograms (PicGrid). 100% solver-verified unique solutions.",
+            title="Meloza Play — Free Daily Murder Mystery Logic Grids, CrownGrid, SunMoon Tango & Cozy Nonograms",
+            description="Play free daily logic grid whodunit mysteries (ClueGrid), Queens region puzzles (CrownGrid), SunMoon Tango balance grids, and cozy pixel-art Nonograms (PicGrid). 100% solver-verified unique solutions.",
             canonical_path="/",
             body_html=index_body,
             active_nav="daily",
@@ -337,7 +378,7 @@ def build_all() -> None:
                 "@type": "WebSite",
                 "name": "Meloza Play",
                 "url": BASE_URL,
-                "description": "Free daily logic grid murder mysteries, Queens region puzzles, cozy pixel-art nonograms, and printable offline puzzle books.",
+                "description": "Free daily logic grid murder mysteries, Queens region puzzles, SunMoon Tango balance grids, cozy pixel-art nonograms, and printable offline puzzle books.",
             },
         ),
         encoding="utf-8",
@@ -364,7 +405,7 @@ def build_all() -> None:
         "cluegrid.html",
         "cluegrid",
         "ClueGrid Murder & Heist Logic Mysteries",
-        "25 free interactive Murdle-style deduction puzzles across Victorian manors, sleeper trains, museums, and cozy bookshops. Want 60 printable & offline cases? Grab Vol. 1 in the Bookshop.",
+        "30 free interactive Murdle-style deduction puzzles across Victorian manors, sleeper trains, museums, and cozy bookshops. Want 60 printable & offline cases? Grab Vol. 1 in the Bookshop.",
         "".join(
             f'<a class="puz-card" href="./cluegrid/{p["slug"]}.html">'
             f'<div><span class="mp-pill">{p["difficulty"]}</span><span class="mp-pill">{p["size"]}×{p["size"]}</span></div>'
@@ -389,6 +430,20 @@ def build_all() -> None:
     )
 
     write_hub(
+        "sunmoon.html",
+        "sunmoon",
+        "SunMoon — Unlimited Tango / Binairo+ Logic Puzzles",
+        "30 free solver-verified Sun & Moon balance puzzles (6×6 Easy, 6×6 Classic, 8×8 Master). Equal suns and moons per row & column, no three in a row, obey = and × edge signs.",
+        "".join(
+            f'<a class="puz-card" href="./sunmoon/{p["slug"]}.html">'
+            f'<div><span class="mp-pill">{p["difficulty"]}</span><span class="mp-pill">{p["size"]}×{p["size"]}</span></div>'
+            f'<h3>{html.escape(p["title"])}</h3>'
+            f'<p>Unique-solution Tango balance logic grid with {len(p["hSigns"])+len(p["vSigns"])} =/× clues.</p></a>'
+            for p in web_sunmoon
+        ),
+    )
+
+    write_hub(
         "picgrid.html",
         "picgrid",
         "PicGrid — Cozy Pixel-Art Nonograms (Picross)",
@@ -402,7 +457,7 @@ def build_all() -> None:
         ),
     )
 
-    # 3. 25 Individual ClueGrid Mystery Pages
+    # 3. 30 Individual ClueGrid Mystery Pages
     for idx, p in enumerate(web_clue):
         nxt = web_clue[(idx + 1) % len(web_clue)]
         related = "".join(
@@ -414,7 +469,7 @@ def build_all() -> None:
         body = f"""
         <div id="puzzle-stage"></div>
         <section class="section">
-          <div class="section-head"><h2>More Logic Mysteries to Solve</h2><a href="../cluegrid.html">All 25 Free Cases →</a></div>
+          <div class="section-head"><h2>More Logic Mysteries to Solve</h2><a href="../cluegrid.html">All 30 Free Cases →</a></div>
           <div class="cards-grid">{related}</div>
         </section>
         {store_banner_html("../")}
@@ -504,6 +559,47 @@ def build_all() -> None:
                 root_prefix="../",
                 active_nav="picgrid",
                 extra_scripts=script,
+            ),
+            encoding="utf-8",
+        )
+        sitemap_urls.append(BASE_URL + path)
+
+    # 5b. 30 Individual SunMoon (Tango) Pages
+    for idx, p in enumerate(web_sunmoon):
+        nxt = web_sunmoon[(idx + 1) % len(web_sunmoon)]
+        related = "".join(
+            f'<a class="puz-card" href="./{web_sunmoon[(idx + k) % len(web_sunmoon)]["slug"]}.html">'
+            f'<h3>{html.escape(web_sunmoon[(idx + k) % len(web_sunmoon)]["title"])}</h3>'
+            f'<p>{web_sunmoon[(idx + k) % len(web_sunmoon)]["size"]}×{web_sunmoon[(idx + k) % len(web_sunmoon)]["size"]} Tango balance board</p></a>'
+            for k in (1, 2, 3)
+        )
+        body = f"""
+        <div id="puzzle-stage"></div>
+        <section class="section">
+          <div class="section-head"><h2>More SunMoon Tango Boards</h2><a href="../sunmoon.html">All 30 Free Boards →</a></div>
+          <div class="cards-grid">{related}</div>
+        </section>
+        {store_banner_html("../")}
+        """
+        script = f"""<script>MelozaPlay.mountSunMoon(document.getElementById("puzzle-stage"), {json.dumps(p, ensure_ascii=False)}, {{ nextUrl: "./{nxt["slug"]}.html" }});</script>"""
+        path = f"/sunmoon/{p['slug']}.html"
+        (DOCS / "sunmoon" / f"{p['slug']}.html").write_text(
+            render_shell(
+                title=f"{p['title']} — Play Free SunMoon Tango Puzzle Online | Meloza Play",
+                description=f"Play {p['title']} online for free. Fill the {p['size']}x{p['size']} Tango / Binairo+ board with equal Suns and Moons, no three in a row, respecting = and × edge clues. Verified unique solution.",
+                canonical_path=path,
+                body_html=body,
+                root_prefix="../",
+                active_nav="sunmoon",
+                extra_scripts=script,
+                json_ld={
+                    "@context": "https://schema.org",
+                    "@type": "VideoGame",
+                    "name": p["title"],
+                    "genre": ["Puzzle", "Logic", "Tango", "Binairo"],
+                    "gamePlatform": "Web Browser",
+                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+                },
             ),
             encoding="utf-8",
         )
@@ -633,6 +729,22 @@ def build_all() -> None:
               <li><strong>100% solver-verified:</strong> Never get stuck on an unsolvable print typo mid-flight.</li>
             </ul>
             <p><a class="mp-btn-primary" href="./books.html">Browse the Printable Bookshop ($14–$29) →</a></p>
+            """,
+        ),
+        (
+            "sunmoon-tango-puzzle-strategy-guide.html",
+            "How to Solve SunMoon (Tango) Puzzles: 5 Zero-Guesswork Patterns",
+            "Master SunMoon / LinkedIn Tango balance puzzles (6x6 & 8x8) using double-symbol flanking, = / × edge chains, and row balance counting.",
+            """
+            <h1>How to Solve SunMoon (Tango) Logic Puzzles Without Guessing</h1>
+            <p>SunMoon (also known as <em>Tango</em> or <em>Binairo+</em>) is a crisp 2-minute balance puzzle: fill every square with ☀️ or 🌙 so every row and column holds equal counts, no three identical symbols ever sit in a row, and every <code>=</code> or <code>×</code> border sign is obeyed.</p>
+            <h2>1. Cap Every Pair Immediately</h2>
+            <p>Whenever two identical symbols touch (<code>☀️☀️</code>), both cells immediately beside them MUST be the opposite symbol (<code>🌙☀️☀️🌙</code>). The same applies to split pairs (<code>☀️ _ ☀️</code> forces <code>🌙</code> in the middle).</p>
+            <h2>2. Exploit <code>=</code> Next to a Known Symbol or Edge Pair</h2>
+            <p>If two empty cells are joined by <code>=</code> and sit immediately beside a <code>☀️</code>, neither of the joined cells can be <code>☀️</code> (otherwise you'd create three suns in a row!) — so BOTH must instantly become <code>🌙</code>!</p>
+            <h2>3. Count Remaining Quota With <code>×</code> Pairs</h2>
+            <p>Every <code>×</code> pair automatically contains exactly one ☀️ and one 🌙. On a 6×6 board (quota 3 each), if a row already has two ☀️ plus an unresolved <code>×</code> pair, that <code>×</code> pair uses the final ☀️ — meaning every other empty square in the row MUST be 🌙!</p>
+            <p><a class="mp-btn-primary" href="./sunmoon.html">Play 30 Free SunMoon Tango Boards →</a></p>
             """,
         ),
     ]

@@ -667,5 +667,225 @@ window.MelozaPlay = (function () {
     });
   }
 
-  return { mountClueGrid, mountCrownGrid, mountPicGrid, getStats };
+  /* ======================== 4. SUNMOON (TANGO) ======================== */
+  function mountSunMoon(container, puzzle, opts = {}) {
+    const n = puzzle.size;
+    const half = n / 2;
+    const locked = new Map();
+    puzzle.givens.forEach((g) => locked.set(`${g.r},${g.c}`, g.v));
+
+    let board = Array.from({ length: n }, (_, r) =>
+      Array.from({ length: n }, (_, c) => (locked.has(`${r},${c}`) ? locked.get(`${r},${c}`) : -1))
+    );
+    let history = [];
+    let seconds = 0;
+    let solved = false;
+    let hintsUsed = 0;
+    let timerId = null;
+
+    function startTimer() {
+      if (timerId || solved) return;
+      timerId = setInterval(() => {
+        if (!solved) {
+          seconds++;
+          const el = container.querySelector(".mp-timer");
+          if (el) el.textContent = fmtTime(seconds);
+        }
+      }, 1000);
+    }
+
+    function evaluate() {
+      const badCells = new Set();
+      const badH = new Set();
+      const badV = new Set();
+      let filled = 0;
+
+      for (let r = 0; r < n; r++) {
+        let s = 0, m = 0;
+        for (let c = 0; c < n; c++) {
+          const v = board[r][c];
+          if (v === 1) { s++; filled++; }
+          else if (v === 0) { m++; filled++; }
+        }
+        if (s > half || m > half) {
+          for (let c = 0; c < n; c++) if (board[r][c] === (s > half ? 1 : 0)) badCells.add(`${r},${c}`);
+        }
+        for (let c = 0; c < n - 2; c++) {
+          if (board[r][c] !== -1 && board[r][c] === board[r][c + 1] && board[r][c] === board[r][c + 2]) {
+            badCells.add(`${r},${c}`); badCells.add(`${r},${c + 1}`); badCells.add(`${r},${c + 2}`);
+          }
+        }
+      }
+
+      for (let c = 0; c < n; c++) {
+        let s = 0, m = 0;
+        for (let r = 0; r < n; r++) {
+          if (board[r][c] === 1) s++;
+          else if (board[r][c] === 0) m++;
+        }
+        if (s > half || m > half) {
+          for (let r = 0; r < n; r++) if (board[r][c] === (s > half ? 1 : 0)) badCells.add(`${r},${c}`);
+        }
+        for (let r = 0; r < n - 2; r++) {
+          if (board[r][c] !== -1 && board[r][c] === board[r + 1][c] && board[r][c] === board[r + 2][c]) {
+            badCells.add(`${r},${c}`); badCells.add(`${r + 1},${c}`); badCells.add(`${r + 2},${c}`);
+          }
+        }
+      }
+
+      puzzle.hSigns.forEach((sg) => {
+        const a = board[sg.r][sg.c], b = board[sg.r][sg.c + 1];
+        if (a !== -1 && b !== -1) {
+          const ok = sg.s === "=" ? a === b : a !== b;
+          if (!ok) {
+            badH.add(`${sg.r},${sg.c}`);
+            badCells.add(`${sg.r},${sg.c}`);
+            badCells.add(`${sg.r},${sg.c + 1}`);
+          }
+        }
+      });
+
+      puzzle.vSigns.forEach((sg) => {
+        const a = board[sg.r][sg.c], b = board[sg.r + 1][sg.c];
+        if (a !== -1 && b !== -1) {
+          const ok = sg.s === "=" ? a === b : a !== b;
+          if (!ok) {
+            badV.add(`${sg.r},${sg.c}`);
+            badCells.add(`${sg.r},${sg.c}`);
+            badCells.add(`${sg.r + 1},${sg.c}`);
+          }
+        }
+      });
+
+      return { badCells, badH, badV, filled };
+    }
+
+    function render() {
+      const { badCells, badH, badV, filled } = evaluate();
+      container.querySelectorAll(".sm-cell").forEach((el) => {
+        const r = Number(el.dataset.r), c = Number(el.dataset.c);
+        const v = board[r][c];
+        el.classList.toggle("is-sun", v === 1);
+        el.classList.toggle("is-moon", v === 0);
+        el.classList.toggle("is-bad", badCells.has(`${r},${c}`));
+        el.textContent = v === 1 ? "☀️" : v === 0 ? "🌙" : "";
+      });
+      container.querySelectorAll(".sm-hbadge").forEach((el) => {
+        el.classList.toggle("is-bad", badH.has(el.dataset.k));
+      });
+      container.querySelectorAll(".sm-vbadge").forEach((el) => {
+        el.classList.toggle("is-bad", badV.has(el.dataset.k));
+      });
+
+      const prog = container.querySelector(".sm-prog");
+      if (prog) prog.textContent = `${filled} / ${n * n}`;
+
+      if (!solved && filled === n * n && badCells.size === 0) {
+        solved = true;
+        clearInterval(timerId);
+        const stats = recordSolve("sunmoon", puzzle.id, seconds);
+        const previewRow = board[0].map((v) => (v === 1 ? "☀️" : "🌙")).join("");
+        const shareText = `☀️🌙 SunMoon #${String(puzzle.puzzleNumber).padStart(2, "0")} (${n}×${n} ${puzzle.difficulty})\n⏱️ ${fmtTime(seconds)} | 💡 ${hintsUsed} hints | 🔥 Streak: ${stats.streak}\n${previewRow}\nPlay free: https://play.meloza.app`;
+        const fb = container.querySelector(".mp-feedback");
+        fb.className = "mp-feedback is-win";
+        fb.innerHTML = `
+          <div><strong>✨ Perfect Balance!</strong> Solved ${n}×${n} SunMoon in ${fmtTime(seconds)}.</div>
+          <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="mp-btn-primary mp-share-btn">📋 Copy Emoji Share Card</button>
+            ${opts.nextUrl ? `<a class="mp-btn-ghost" href="${opts.nextUrl}">Next SunMoon →</a>` : ""}
+          </div>
+        `;
+        fb.querySelector(".mp-share-btn").addEventListener("click", (e) => copyShare(shareText, e.target));
+      }
+    }
+
+    function setCell(r, c, forceVal) {
+      if (solved || locked.has(`${r},${c}`)) return;
+      startTimer();
+      history.push(JSON.stringify(board));
+      if (history.length > 80) history.shift();
+      const cur = board[r][c];
+      board[r][c] = forceVal !== undefined ? forceVal : (cur === -1 ? 1 : cur === 1 ? 0 : -1);
+      render();
+    }
+
+    const hMap = new Map(puzzle.hSigns.map((sg) => [`${sg.r},${sg.c}`, sg.s]));
+    const vMap = new Map(puzzle.vSigns.map((sg) => [`${sg.r},${sg.c}`, sg.s]));
+    let cellsHtml = "";
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const isLocked = locked.has(`${r},${c}`);
+        const hSign = hMap.get(`${r},${c}`);
+        const vSign = vMap.get(`${r},${c}`);
+        cellsHtml += `<div class="sm-wrap-cell">
+          <button type="button" class="sm-cell ${isLocked ? "is-locked" : ""}" data-r="${r}" data-c="${c}" ${isLocked ? "disabled" : ""} aria-label="Row ${r + 1} Col ${c + 1}"></button>
+          ${hSign ? `<span class="sm-badge sm-hbadge" data-k="${r},${c}">${hSign === "x" ? "×" : "="}</span>` : ""}
+          ${vSign ? `<span class="sm-badge sm-vbadge" data-k="${r},${c}">${vSign === "x" ? "×" : "="}</span>` : ""}
+        </div>`;
+      }
+    }
+
+    container.innerHTML = `
+      <div class="mp-game-shell">
+        <div class="mp-topbar">
+          <div>
+            <span class="mp-pill">SunMoon Balance (Tango)</span>
+            <span class="mp-pill mp-pill-diff">${puzzle.difficulty.toUpperCase()} · ${n}×${n}</span>
+            <h2 class="mp-game-title">${puzzle.title}</h2>
+          </div>
+          <div class="mp-controls">
+            <span class="sm-prog mp-pill">0 / ${n * n}</span>
+            <span class="mp-timer">00:00</span>
+            <button type="button" class="mp-btn-ghost mp-undo">Undo</button>
+            <button type="button" class="mp-btn-ghost mp-hint">Hint</button>
+            <button type="button" class="mp-btn-ghost mp-reset">Reset</button>
+          </div>
+        </div>
+        <p class="mp-story">Fill each square with <strong>☀️</strong> or <strong>🌙</strong>: equal counts (${half} each) per row &amp; column, no 3 identical symbols in a row, <strong>=</strong> means same, <strong>×</strong> means opposite. Tap to cycle (right-click for 🌙).</p>
+        <div class="sm-stage">
+          <div class="sm-board" style="grid-template-columns: repeat(${n}, minmax(40px, 56px));">${cellsHtml}</div>
+          <div class="mp-feedback" aria-live="polite" style="width:100%;max-width:480px;text-align:center;"></div>
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll(".sm-cell").forEach((el) => {
+      el.addEventListener("click", () => setCell(Number(el.dataset.r), Number(el.dataset.c)));
+      el.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        const r = Number(el.dataset.r), c = Number(el.dataset.c);
+        setCell(r, c, board[r][c] === 0 ? -1 : 0);
+      });
+    });
+
+    container.querySelector(".mp-undo").addEventListener("click", () => {
+      if (!history.length) return;
+      board = JSON.parse(history.pop());
+      render();
+    });
+    container.querySelector(".mp-reset").addEventListener("click", () => {
+      history.push(JSON.stringify(board));
+      board = Array.from({ length: n }, (_, r) =>
+        Array.from({ length: n }, (_, c) => (locked.has(`${r},${c}`) ? locked.get(`${r},${c}`) : -1))
+      );
+      render();
+    });
+    container.querySelector(".mp-hint").addEventListener("click", () => {
+      if (solved) return;
+      startTimer();
+      hintsUsed++;
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (!locked.has(`${r},${c}`) && board[r][c] !== puzzle.solution[r][c]) {
+            setCell(r, c, puzzle.solution[r][c]);
+            return;
+          }
+        }
+      }
+    });
+
+    render();
+  }
+
+  return { mountClueGrid, mountCrownGrid, mountPicGrid, mountSunMoon, getStats };
 })();
