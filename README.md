@@ -12,8 +12,8 @@
 ## Four Daily Logic Games Included
 1. **[ClueGrid](https://play.meloza.app/cluegrid.html)** — Bite-sized cozy mystery logic grids (`3×3×3` & `4×4×4` deductive cases).
 2. **[CrownGrid](https://play.meloza.app/crowngrid.html)** — Queens / Star-Battle region logic (`1` crown per row, column, and color region, no touching).
-3. **[SunMoon](https://play.meloza.app/sunmoon.html)** — Tango / Binairo+ binary balance puzzles with `=` and `×` edge constraints.
-4. **[PicGrid](https://play.meloza.app/picgrid.html)** — Crisp pixel-art Nonogram / Picross puzzles.
+3. **[SunMoon](https://play.meloza.app/sunmoon.html)** — Tango / Binairo+ binary balance puzzles with `=` and `×` edge constraints ([Unlimited Tango Alternative](https://play.meloza.app/linkedin-tango-unlimited-alternative.html)).
+4. **[PicGrid](https://play.meloza.app/picgrid.html)** — Crisp pixel-art Nonogram / Picross puzzles (plus [Unlimited Queens Alternative](https://play.meloza.app/linkedin-queens-unlimited-alternative.html)).
 
 ---
 

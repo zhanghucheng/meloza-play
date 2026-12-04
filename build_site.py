@@ -177,6 +177,8 @@ def render_shell(
         <a href="{root_prefix}how-to-solve-logic-grid-puzzles.html">Logic Grid Guide</a>
         <a href="{root_prefix}queens-puzzle-strategy-guide.html">CrownGrid Strategy</a>
         <a href="{root_prefix}sunmoon-tango-puzzle-strategy-guide.html">SunMoon Tango Guide</a>
+        <a href="{root_prefix}linkedin-queens-unlimited-alternative.html">Unlimited Queens</a>
+        <a href="{root_prefix}linkedin-tango-unlimited-alternative.html">Unlimited Tango</a>
         <a href="{root_prefix}printable-puzzle-books-for-flights.html">Offline Travel Books</a>
         <a href="{root_prefix}books.html">Bookshop</a>
         <a href="{root_prefix}terms.html">Terms</a>
@@ -748,6 +750,38 @@ def build_all() -> None:
             <p><a class="mp-btn-primary" href="./sunmoon.html">Play 30 Free SunMoon Tango Boards →</a></p>
             """,
         ),
+        (
+            "linkedin-queens-unlimited-alternative.html",
+            "Play Unlimited Queens Logic Puzzles Free (No 1-a-Day Lock) — CrownGrid",
+            "Finished today's daily Queens grid in 45 seconds? Play 100 solver-verified unlimited CrownGrid star/queen placement puzzles free online—or download the 150-puzzle printable A4 PDF book.",
+            """
+            <h1>Play Unlimited Queens Logic Puzzles Free (Zero Daily Lockout)</h1>
+            <p>If you finish the daily social-network <em>Queens</em> puzzle in under a minute and wish you had 20 more progressively harder boards with zero ads or login walls, <strong>CrownGrid</strong> gives you 100 mathematically verified unique-solution boards right in your browser.</p>
+            <h2>Why Puzzle Fans Switch to CrownGrid</h2>
+            <ul>
+              <li><strong>100% Pure Deduction (Zero Guessing):</strong> Every 6×6, 7×7, 8×8, and 9×9 region board is verified by an exact solver to have one unique logical solution.</li>
+              <li><strong>No 24-Hour Paywall or App Install:</strong> Play back-to-back Starter, Classic, Hard, and Master boards anytime—with right-click / tap <code>×</code> elimination markers and spoiler-free share cards.</li>
+              <li><strong>Paper &amp; Airplane Offline Editions:</strong> Prefer solving with a pencil on a flight or iPad? Grab the 150-puzzle <em>CrownGrid &amp; PicGrid Cozy Compendium Vol. 1</em> printable A4 PDF + offline single-file HTML5 app for $16 once.</li>
+            </ul>
+            <p><a class="mp-btn-primary" href="./crowngrid.html">▶ Play 100 Free CrownGrid Queens Boards Now →</a></p>
+            """,
+        ),
+        (
+            "linkedin-tango-unlimited-alternative.html",
+            "Play Unlimited Tango (Sun & Moon) Logic Grids Free — SunMoon",
+            "Craving more daily Tango balance puzzles? Play 30 free solver-verified 6x6 & 8x8 SunMoon binary logic boards online with zero ads, zero login, and instant conflict hints.",
+            """
+            <h1>Play Unlimited Tango (Sun &amp; Moon) Balance Grids Online</h1>
+            <p>Finished today's 6×6 <em>Tango</em> grid and want harder <code>=</code> / <code>×</code> chain deductions—including 8×8 Master boards? <strong>SunMoon</strong> lets you play 30 solver-verified binary balance grids back-to-back with zero ads or account signups.</p>
+            <h2>Built for Crisp 2-Minute Flow</h2>
+            <ul>
+              <li><strong>6×6 Easy, 6×6 Classic &amp; 8×8 Master Tiers:</strong> Step smoothly from relaxing morning warmups to deep multi-row parity chains.</li>
+              <li><strong>Guaranteed Unique Solutions:</strong> Every board is generated with constraint propagation + MRV backtracking so you never have to guess.</li>
+              <li><strong>Offline Vault Available:</strong> Bundle all 210 printable A4 PDF logic mysteries, CrownGrid boards, and offline HTML5 arcade games in the $29 Complete Leisure Vault.</li>
+            </ul>
+            <p><a class="mp-btn-primary" href="./sunmoon.html">▶ Play Unlimited SunMoon Tango Grids Free →</a></p>
+            """,
+        ),
     ]
     for fname, gtitle, gdesc, gbody in guides:
         (DOCS / fname).write_text(
@@ -899,6 +933,8 @@ def build_all() -> None:
         f"- [ClueGrid Logic Mysteries]({BASE_URL}/cluegrid.html)\n"
         f"- [CrownGrid Queens Puzzles]({BASE_URL}/crowngrid.html)\n"
         f"- [SunMoon Tango Logic Grids]({BASE_URL}/sunmoon.html)\n"
+        f"- [Unlimited Queens Alternative]({BASE_URL}/linkedin-queens-unlimited-alternative.html)\n"
+        f"- [Unlimited Tango Alternative]({BASE_URL}/linkedin-tango-unlimited-alternative.html)\n"
         f"- [PicGrid Nonogram Pixel Art]({BASE_URL}/picgrid.html)\n"
         f"- [Printable PDF Puzzle Books & Offline Vault]({BASE_URL}/books.html)\n\n"
         "## Printable Books & Offline Editions (One-Time via Creem)\n"

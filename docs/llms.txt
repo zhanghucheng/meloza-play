@@ -7,6 +7,8 @@
 - [ClueGrid Logic Mysteries](https://play.meloza.app/cluegrid.html)
 - [CrownGrid Queens Puzzles](https://play.meloza.app/crowngrid.html)
 - [SunMoon Tango Logic Grids](https://play.meloza.app/sunmoon.html)
+- [Unlimited Queens Alternative](https://play.meloza.app/linkedin-queens-unlimited-alternative.html)
+- [Unlimited Tango Alternative](https://play.meloza.app/linkedin-tango-unlimited-alternative.html)
 - [PicGrid Nonogram Pixel Art](https://play.meloza.app/picgrid.html)
 - [Printable PDF Puzzle Books & Offline Vault](https://play.meloza.app/books.html)
 
